@@ -48,9 +48,31 @@ Sanal ortamı etkinleştirin:
 # macOS / Linux
 source .venv/bin/activate
 
+# Windows Git Bash
+source .venv/Scripts/activate
+
 # Windows PowerShell
 .venv\Scripts\Activate.ps1
 ```
+
+Model hazırlığı ve belge indeksleme işlemlerinden önce `.env` dosyasını oluşturun:
+
+```bash
+# macOS / Linux / Git Bash
+cp -n .env.example .env
+```
+
+```powershell
+# Windows Git Bash
+source .venv/Scripts/activate
+
+# Windows PowerShell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
+```
+
+Mevcut `.env` dosyanız varsa üzerine yazmayın. Bu adım, embedded Qdrant ve model ayarlarının CLI komutları tarafından doğru okunması için gereklidir.
 
 Bağımlılıkları ve yerel dil modelini hazırlayın:
 
@@ -62,7 +84,7 @@ python -m scripts.prepare_models
 
 `scripts.prepare_models` embedding, sparse retrieval, reranker ve Ollama modelinin kullanılabilir olduğunu kontrol eder. İlk çalıştırma internet hızına göre uzun sürebilir. Normal çalışma sırasında Hugging Face modelleri yerel cache üzerinden yüklenir. FastEmbed BM25 dosyaları, işletim sisteminin geçici klasörü yerine `FASTEMBED_CACHE_PATH` ile belirlenen kalıcı klasörde saklanır.
 
-Ayarlar `.env` dosyasından okunur. Dosya yoksa `scripts/run_dev.py`, `.env.example` dosyasını kopyalayarak oluşturur. Yerel ayarlar ve API anahtarları Git deposuna eklenmez.
+Ayarlar `.env` dosyasından okunur. `scripts/run_dev.py` dosya yoksa `.env.example` üzerinden otomatik oluşturabilir; ancak model hazırlığı ve indeksleme komutlarından önce yukarıdaki manuel oluşturma adımı uygulanmalıdır. Yerel ayarlar ve API anahtarları Git deposuna eklenmez.
 
 ## Belgelerin hazırlanması
 
@@ -297,6 +319,7 @@ Mock modu `?mock=0` veya üst bardaki **Mock modu kapat** düğmesiyle kapatıla
 
 ## Teslim öncesi kontrol listesi
 
+- [ ] `.env` dosyası `.env.example` üzerinden oluşturuldu.
 - [ ] `ollama list` çıktısında `qwen3:8b` görünüyor.
 - [ ] `python -m scripts.prepare_models` başarıyla tamamlanıyor.
 - [ ] Dokuz resmî PDF `data/source_pdfs/` klasöründe bulunuyor.
@@ -332,6 +355,7 @@ Mock modu `?mock=0` veya üst bardaki **Mock modu kapat** düğmesiyle kapatıla
 | `model_unavailable` hatası | `python -m scripts.prepare_models` çalıştırıp terminaldeki asıl model hatasını kontrol edin. |
 | `Qdrant/bm25` cache hatası | `.env` içindeki `FASTEMBED_CACHE_PATH` ayarını kontrol edip `python -m scripts.prepare_models` komutunu yeniden çalıştırın. |
 | Admin ekranında indeks yok | Belgeleri admin panelinden yükleyin veya katalog indeksleme komutunu çalıştırın. |
+| Qdrant `localhost:6333` bağlantı hatası | `.env` dosyasının mevcut olduğunu ve `QDRANT_URL=./data/qdrant_local` ayarını kontrol edin. |
 | Qdrant klasörü kullanımda | Backend veya başka indeksleme/evaluation sürecini kapatın. |
 | PowerShell `Activate.ps1` çalışmıyor | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` komutunu bir kez çalıştırın. |
 
