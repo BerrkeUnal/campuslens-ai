@@ -63,9 +63,6 @@ cp -n .env.example .env
 ```
 
 ```powershell
-# Windows Git Bash
-source .venv/Scripts/activate
-
 # Windows PowerShell
 if (-not (Test-Path .env)) {
     Copy-Item .env.example .env
